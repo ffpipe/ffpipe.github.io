@@ -1,0 +1,89 @@
+# Publica el APK firmado de la app en la landing de apps (Releases del repositorio público de APKs).
+#
+# Se copia en el repositorio de CADA app (aunque sea privado), en .github/workflows/publicar-apk.yml,
+# cambiando APP_ID y NOMBRE_APK. Se lanza al subir una etiqueta de versión:
+#
+#     git tag -a v2.0.1 -m "- Pestaña de estaciones AEMET
+#     - Decisión con colores graduales"
+#     git push origin v2.0.1
+#
+# El mensaje de la etiqueta son las "Novedades" que se ven en la página. La Release se crea en
+# REPO_APKS con la etiqueta <APP_ID>-v<versión> (p. ej. surfspot-v2.0.1), que es lo que busca la página.
+#
+# Secrets necesarios en el repositorio de la app (Settings → Secrets and variables → Actions):
+#   KEYSTORE_BASE64    el keystore de firma (.jks) en base64
+#   KEYSTORE_PASSWORD  contraseña del keystore
+#   KEY_ALIAS          alias de la clave
+#   KEY_PASSWORD       contraseña de la clave
+#   APPS_TOKEN         token de GitHub con permiso "Contents: Read and write" sobre REPO_APKS
+#   MAPS_API_KEY       (solo si la app usa Google Maps) clave que va en local.properties
+name: Publicar APK
+
+on:
+  push:
+    tags: ["v*"]
+
+env:
+  APP_ID: surfspot           # el "id" de la app en apps.json
+  NOMBRE_APK: SurfSpot       # nombre del fichero: SurfSpot-2.0.1.apk
+  REPO_APKS: ffpipe/ffpipe.github.io   # repositorio público de la landing, donde se publican los APK
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Código
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # para leer el mensaje de la etiqueta
+
+      - name: Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Claves de compilación (local.properties)
+        env:
+          MAPS_API_KEY: ${{ secrets.MAPS_API_KEY }}
+        run: |
+          if [ -n "$MAPS_API_KEY" ]; then echo "MAPS_API_KEY=$MAPS_API_KEY" >> local.properties; fi
+
+      - name: Compilar el APK de release
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleRelease
+
+      - name: Firmar el APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/firma.jks"
+          BT="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          SIN_FIRMAR=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          "$BT/zipalign" -p -f 4 "$SIN_FIRMAR" "$RUNNER_TEMP/alineado.apk"
+          "$BT/apksigner" sign \
+            --ks "$RUNNER_TEMP/firma.jks" --ks-pass env:KEYSTORE_PASSWORD \
+            --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASSWORD \
+            --out "$NOMBRE_APK-$VERSION.apk" "$RUNNER_TEMP/alineado.apk"
+          "$BT/apksigner" verify --print-certs "$NOMBRE_APK-$VERSION.apk"
+          rm -f "$RUNNER_TEMP/firma.jks"
+
+      - name: Publicar la Release
+        env:
+          GH_TOKEN: ${{ secrets.APPS_TOKEN }}
+        run: |
+          git tag -l --format='%(contents)' "$GITHUB_REF_NAME" > notas.md
+          if [ ! -s notas.md ]; then echo "Versión $VERSION" > notas.md; fi
+          gh release create "$APP_ID-v$VERSION" "$NOMBRE_APK-$VERSION.apk" \
+            --repo "$REPO_APKS" \
+            --title "$NOMBRE_APK $VERSION" \
+            --notes-file notas.md

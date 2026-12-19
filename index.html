@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apps Android</title>
+<meta name="description" content="Descarga las últimas versiones (APK) de mis aplicaciones Android.">
+<link rel="icon" id="favicon" href="data:,">
+<style>
+  :root {
+    --fondo: #f3f7f9;
+    --fondo-2: #e6f1f4;
+    --tarjeta: #ffffff;
+    --texto: #142026;
+    --texto-2: #5b6b73;
+    --borde: #dfe7eb;
+    --sombra: 0 1px 2px rgba(20, 32, 38, .06), 0 8px 24px rgba(20, 32, 38, .06);
+    --radio: 18px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fondo: #0d1417;
+      --fondo-2: #102028;
+      --tarjeta: #162227;
+      --texto: #e8f0f2;
+      --texto-2: #9db0b8;
+      --borde: #24343b;
+      --sombra: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; background: var(--fondo); }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--texto);
+    background: linear-gradient(180deg, var(--fondo-2) 0, var(--fondo) 420px) no-repeat, var(--fondo);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  a { color: inherit; }
+  .contenedor { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
+
+  header.contenedor { padding-top: 56px; padding-bottom: 28px; text-align: center; }
+  .logos-cabecera { display: flex; justify-content: center; gap: 10px; margin-bottom: 18px; }
+  .logos-cabecera svg { width: 56px; height: 28px; }
+  h1 { font-size: clamp(28px, 5vw, 40px); margin: 0 0 6px; letter-spacing: -.02em; }
+  header p { margin: 0 auto; max-width: 560px; color: var(--texto-2); font-size: 17px; }
+
+  .rejilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    padding: 12px 0 8px;
+  }
+  .app {
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    scroll-margin-top: 16px;
+  }
+  .app-cabecera {
+    display: flex; align-items: center; gap: 14px;
+    padding: 18px 18px 14px;
+    border-top: 5px solid var(--color);
+  }
+  .icono {
+    flex: none;
+    width: 64px; height: 64px;
+    border-radius: 16px;
+    display: grid; place-items: center;
+    background: var(--suave);
+  }
+  .icono svg { width: 54px; height: 27px; }
+  .app h2 { margin: 0; font-size: 21px; letter-spacing: -.01em; }
+  .version { font-size: 13px; color: var(--texto-2); margin-top: 2px; }
+  .app-cuerpo { padding: 0 18px 18px; display: flex; flex-direction: column; gap: 14px; flex: 1; }
+  .descripcion { margin: 0; color: var(--texto-2); font-size: 15px; }
+  .capturas { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .capturas img { height: 220px; border-radius: 12px; border: 1px solid var(--borde); }
+
+  .acciones { display: flex; gap: 8px; margin-top: auto; flex-wrap: wrap; }
+  .boton {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 46px; padding: 0 18px;
+    border-radius: 12px; border: 0;
+    font: inherit; font-weight: 600; font-size: 15px;
+    text-decoration: none; cursor: pointer;
+  }
+  .boton svg { width: 18px; height: 18px; flex: none; }
+  .descargar { flex: 1; background: var(--color); color: var(--sobre-color); }
+  .descargar:hover { filter: brightness(1.06); }
+  .descargar[aria-disabled="true"] { background: var(--borde); color: var(--texto-2); cursor: default; filter: none; }
+  .secundario { background: var(--suave); color: var(--texto); }
+  .boton:focus-visible { outline: 3px solid var(--color); outline-offset: 2px; }
+
+  .qr { display: none; justify-content: center; padding: 6px 0 2px; }
+  .qr.abierto { display: flex; }
+  .qr div { background: #fff; padding: 10px; border-radius: 12px; }
+  .qr img, .qr canvas { display: block; }
+
+  details { border-top: 1px solid var(--borde); padding-top: 10px; font-size: 14px; }
+  summary { cursor: pointer; color: var(--texto-2); font-weight: 600; }
+  .notas { white-space: pre-wrap; margin: 8px 0 0; color: var(--texto); font: inherit; }
+  .historial { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 6px; }
+  .historial li { display: flex; justify-content: space-between; gap: 10px; }
+  .historial a { color: var(--texto); font-weight: 600; }
+  .historial span { color: var(--texto-2); }
+  .huella { font-size: 12px; color: var(--texto-2); word-break: break-all; }
+  .huella code { font-size: 11px; }
+  .enlaces { font-size: 13px; color: var(--texto-2); }
+
+  .instalar {
+    margin: 36px 0 0;
+    background: var(--tarjeta);
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    padding: 22px 24px;
+  }
+  .instalar h2 { margin: 0 0 10px; font-size: 20px; }
+  .instalar ol { margin: 0; padding-left: 20px; color: var(--texto-2); display: grid; gap: 6px; }
+  .instalar strong { color: var(--texto); }
+  footer.contenedor { text-align: center; color: var(--texto-2); font-size: 13px; padding: 28px 0 40px; }
+  .aviso { text-align: center; color: var(--texto-2); padding: 24px 0; }
+</style>
+</head>
+<body>
+<header class="contenedor">
+  <div class="logos-cabecera" id="logos-cabecera" aria-hidden="true"></div>
+  <h1 id="titulo">Apps Android</h1>
+  <p id="subtitulo"></p>
+</header>
+
+<main class="contenedor">
+  <section class="rejilla" id="apps" aria-live="polite">
+    <p class="aviso">Cargando…</p>
+  </section>
+
+  <section class="instalar" aria-labelledby="como-instalar">
+    <h2 id="como-instalar">Cómo instalar un APK</h2>
+    <ol>
+      <li>Abre esta página <strong>en el móvil</strong> (o escanea el código QR de la app desde el ordenador) y pulsa <strong>Descargar APK</strong>.</li>
+      <li>Abre el archivo descargado. La primera vez, Android te pedirá permiso: activa <strong>Permitir de esta fuente</strong> para el navegador o el gestor de archivos que uses.</li>
+      <li>Pulsa <strong>Instalar</strong>. Para actualizar, descarga la nueva versión e instálala encima: se conservan tus datos.</li>
+      <li>Si Play Protect avisa de que la app no se ha descargado de Google Play, elige <strong>Instalar de todas formas</strong>.</li>
+    </ol>
+  </section>
+</main>
+
+<footer class="contenedor" id="pie"></footer>
+
+<!-- Generador de códigos QR (solo se usa al pulsar el botón "QR") -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script>
+/*
+ * Landing de las apps. Lee apps.json (qué apps hay, su descripción y sus colores) y pide a la API de
+ * GitHub las versiones publicadas como Releases en el repositorio "repositorioApks". Cada versión es
+ * una Release con la etiqueta <id>-v<versión> (p. ej. surfspot-v2.0.1) y el APK adjunto.
+ */
+const API = "https://api.github.com/repos/";
+
+/** Logo de SurfSpot (infinito en cinta, ancho variable) con el degradado de cada app. */
+function logo(colores, id) {
+  const [centro, medio, borde] = colores;
+  const a = 56, cx = 64, cy = 32, N = 180;
+  const p = t => { const d = 1 + Math.sin(t) ** 2; return [cx - a * Math.cos(t) / d, cy - a * Math.sin(t) * Math.cos(t) / d * 1.15]; };
+  const w = t => 2.2 + 7.8 * (0.5 - 0.5 * Math.cos(t - 3 * Math.PI / 2 + 0.35));
+  const dist = t => { let d = ((t - 3 * Math.PI / 2) % (2 * Math.PI) + 3 * Math.PI) % (2 * Math.PI) - Math.PI; return Math.abs(d); };
+  const segs = [];
+  for (let i = 0; i < N; i++) segs.push([2 * Math.PI * i / N, 2 * Math.PI * (i + 1) / N]);
+  segs.sort((s, r) => dist(r[0]) - dist(s[0])); // primero el tramo fino, el grueso por encima
+  const lineas = segs.map(([t0, t1]) => {
+    const [x0, y0] = p(t0), [x1, y1] = p(t1);
+    return `<line x1="${x0.toFixed(2)}" y1="${y0.toFixed(2)}" x2="${x1.toFixed(2)}" y2="${y1.toFixed(2)}" stroke-width="${w((t0 + t1) / 2).toFixed(2)}"/>`;
+  }).join("");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 64" role="img" aria-hidden="true">` +
+    `<defs><radialGradient id="g-${id}" gradientUnits="userSpaceOnUse" cx="64" cy="32" r="62">` +
+    `<stop offset="0" stop-color="${centro}"/><stop offset="0.55" stop-color="${medio}"/><stop offset="1" stop-color="${borde}"/>` +
+    `</radialGradient></defs><g fill="none" stroke="url(#g-${id})" stroke-linecap="round">${lineas}</g></svg>`;
+}
+
+const icono = {
+  descargar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>',
+  qr: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg>'
+};
+
+const el = (etiqueta, atributos = {}, ...hijos) => {
+  const n = document.createElement(etiqueta);
+  for (const [k, v] of Object.entries(atributos)) {
+    if (k === "html") n.innerHTML = v; else if (k === "texto") n.textContent = v; else n.setAttribute(k, v);
+  }
+  hijos.flat().forEach(h => h && n.append(h));
+  return n;
+};
+const mb = bytes => (bytes / 1048576).toLocaleString("es-ES", { maximumFractionDigits: 1 }) + " MB";
+const fecha = iso => new Date(iso).toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" });
+/** Texto oscuro o blanco según lo claro que sea el color. */
+const sobre = hex => { const n = parseInt(hex.slice(1), 16); const l = (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; return l > 0.6 ? "#142026" : "#ffffff"; };
+
+/** Versiones de una app: Releases (no borrador) cuya etiqueta empieza por "<id>-v" y que llevan un APK. */
+function versionesDe(app, releases) {
+  return releases
+    .filter(r => !r.draft && r.tag_name.toLowerCase().startsWith(app.id + "-v"))
+    .map(r => ({ r, apk: r.assets.find(a => a.name.toLowerCase().endsWith(".apk")) }))
+    .filter(v => v.apk)
+    .sort((x, y) => new Date(y.r.published_at) - new Date(x.r.published_at));
+}
+
+function tarjeta(app, versiones) {
+  const [, medio] = app.colores;
+  const ultima = versiones.find(v => !v.r.prerelease) || versiones[0];
+  const art = el("article", { class: "app", id: app.id, "aria-labelledby": "n-" + app.id });
+  art.style.setProperty("--color", medio);
+  art.style.setProperty("--sobre-color", sobre(medio));
+  art.style.setProperty("--suave", medio + "1f");
+
+  const numero = ultima ? ultima.r.tag_name.slice(app.id.length + 2) : null;
+  art.append(el("div", { class: "app-cabecera" },
+    el("div", { class: "icono", html: logo(app.colores, app.id) }),
+    el("div", {},
+      el("h2", { id: "n-" + app.id, texto: app.nombre }),
+      el("div", { class: "version", texto: ultima
+        ? `Versión ${numero} · ${fecha(ultima.r.published_at)} · ${mb(ultima.apk.size)}`
+        : "Próximamente" }))));
+
+  const cuerpo = el("div", { class: "app-cuerpo" });
+  if (app.descripcion) cuerpo.append(el("p", { class: "descripcion", texto: app.descripcion }));
+  if (app.capturas && app.capturas.length) {
+    cuerpo.append(el("div", { class: "capturas" },
+      app.capturas.map((src, i) => el("img", { src, alt: `Captura ${i + 1} de ${app.nombre}`, loading: "lazy" }))));
+  }
+
+  const acciones = el("div", { class: "acciones" });
+  if (ultima) {
+    acciones.append(el("a", { class: "boton descargar", href: ultima.apk.browser_download_url,
+      html: icono.descargar + "<span>Descargar APK</span>" }));
+    const qr = el("div", { class: "qr", id: "qr-" + app.id });
+    const botonQr = el("button", { class: "boton secundario", type: "button", "aria-expanded": "false",
+      "aria-controls": "qr-" + app.id, "aria-label": "Código QR para descargar desde el móvil", html: icono.qr + "<span>QR</span>" });
+    botonQr.addEventListener("click", () => {
+      const abierto = qr.classList.toggle("abierto");
+      botonQr.setAttribute("aria-expanded", abierto);
+      if (abierto && !qr.firstChild && window.QRCode) {
+        const caja = el("div");
+        qr.append(caja);
+        new QRCode(caja, { text: ultima.apk.browser_download_url, width: 168, height: 168 });
+      }
+    });
+    acciones.append(botonQr);
+    cuerpo.append(acciones, qr);
+  } else {
+    acciones.append(el("span", { class: "boton descargar", "aria-disabled": "true", texto: "Aún no hay versión publicada" }));
+    cuerpo.append(acciones);
+  }
+
+  if (ultima && ultima.r.body && ultima.r.body.trim()) {
+    cuerpo.append(el("details", {}, el("summary", { texto: "Novedades" }),
+      el("pre", { class: "notas", texto: ultima.r.body.trim() })));
+  }
+  const anteriores = versiones.filter(v => v !== ultima);
+  if (anteriores.length) {
+    cuerpo.append(el("details", {}, el("summary", { texto: `Versiones anteriores (${anteriores.length})` }),
+      el("ul", { class: "historial" }, anteriores.map(v => el("li", {},
+        el("a", { href: v.apk.browser_download_url, texto: v.r.tag_name.slice(app.id.length + 1) + (v.r.prerelease ? " (beta)" : "") }),
+        el("span", { texto: fecha(v.r.published_at) }))))));
+  }
+  const enlaces = [];
+  if (app.privacidad) enlaces.push(el("a", { href: app.privacidad, texto: "Política de privacidad" }));
+  if (enlaces.length) cuerpo.append(el("div", { class: "enlaces" }, enlaces));
+  if (app.huellaCertificado) {
+    cuerpo.append(el("div", { class: "huella" }, "Huella SHA-256 del certificado de firma: ",
+      el("code", { texto: app.huellaCertificado })));
+  }
+  art.append(cuerpo);
+  return art;
+}
+
+async function iniciar() {
+  const contenedor = document.getElementById("apps");
+  let config;
+  try {
+    config = await (await fetch("apps.json", { cache: "no-cache" })).json();
+  } catch (e) {
+    contenedor.innerHTML = '<p class="aviso">No se ha podido leer apps.json.</p>';
+    return;
+  }
+  document.title = config.titulo;
+  document.getElementById("titulo").textContent = config.titulo;
+  document.getElementById("subtitulo").textContent = config.subtitulo || "";
+  document.getElementById("logos-cabecera").innerHTML = config.apps.map(a => logo(a.colores, "c-" + a.id)).join("");
+  document.getElementById("favicon").href =
+    "data:image/svg+xml," + encodeURIComponent(logo(config.apps[0].colores, "f"));
+  document.getElementById("pie").innerHTML =
+    `Los APK se publican en <a href="https://github.com/${config.repositorioApks}/releases">GitHub Releases</a>.`;
+
+  let releases = [];
+  let error = false;
+  try {
+    const r = await fetch(`${API}${config.repositorioApks}/releases?per_page=100`, { headers: { Accept: "application/vnd.github+json" } });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    releases = await r.json();
+  } catch (e) {
+    error = true;
+  }
+  contenedor.replaceChildren(...config.apps.map(app => tarjeta(app, versionesDe(app, releases))));
+  if (error) {
+    contenedor.after(el("p", { class: "aviso", html:
+      `No se han podido consultar las versiones ahora mismo. Puedes verlas en ` +
+      `<a href="https://github.com/${config.repositorioApks}/releases">GitHub Releases</a>.` }));
+  }
+  if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+}
+iniciar();
+</script>
+</body>
+</html>

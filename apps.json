@@ -1,0 +1,43 @@
+{
+  "titulo": "Apps Android",
+  "subtitulo": "Descarga e instala las últimas versiones de mis aplicaciones.",
+  "repositorioApks": "ffpipe/ffpipe.github.io",
+  "apps": [
+    {
+      "id": "surfspot",
+      "nombre": "SurfSpot",
+      "descripcion": "Spots de surf con mareas, previsiones de oleaje y viento, boyas en tiempo real, estaciones de AEMET y playas en el mapa.",
+      "colores": ["#5DE0E6", "#0097A7", "#000608"],
+      "capturas": [],
+      "privacidad": "",
+      "huellaCertificado": ""
+    },
+    {
+      "id": "playas",
+      "nombre": "Playas",
+      "descripcion": "",
+      "colores": ["#FFE08A", "#F2A33A", "#3A1E00"],
+      "capturas": [],
+      "privacidad": "",
+      "huellaCertificado": ""
+    },
+    {
+      "id": "pescasub",
+      "nombre": "PescaSub",
+      "descripcion": "",
+      "colores": ["#8FBBFF", "#1E4FD8", "#020A26"],
+      "capturas": [],
+      "privacidad": "",
+      "huellaCertificado": ""
+    },
+    {
+      "id": "costaquebrada",
+      "nombre": "CostaQuebrada",
+      "descripcion": "",
+      "colores": ["#A6E89A", "#2E9E5B", "#021A0C"],
+      "capturas": [],
+      "privacidad": "",
+      "huellaCertificado": ""
+    }
+  ]
+}
